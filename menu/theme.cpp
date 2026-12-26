@@ -6,11 +6,12 @@
 namespace ol {
 
 const char *const accentNames[] = {
-    "Coral Bay", "Ocean",    "Crimson", "Lime",   "Amber", "Violet", "Flamingo", "Lagoon",
+    "Cart3r",    "Coral Bay", "Ocean",    "Crimson", "Lime",   "Amber", "Violet", "Flamingo", "Lagoon",
     "Graphite",  "Midnight", "Mint",    "Copper", "Rose",  "Sand",   nullptr,
 };
 
 const Accent accents[] = {
+    {.left = 0xFF1A3C, .right = 0x3A0008, .background = 0x000000, .text = 0xFFECEE},
     {.left = 0xE8705A, .right = 0x3A1A3C},
     {.left = 0x1E5BFF, .right = 0x0A1A5E},
     {.left = 0xE8283C, .right = 0x5A0C14},
