@@ -5,6 +5,7 @@
 #include "misc/minimap_shape.hpp"
 #include "ol/ol.hpp"
 
+#include <cstring>
 #include <cmath>
 #include <cstdio>
 

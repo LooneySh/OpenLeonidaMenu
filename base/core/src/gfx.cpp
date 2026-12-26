@@ -92,16 +92,22 @@ double Object::number(const char *name) const {
     if (!engine.getMember(engine.context, value_.data, name, &value, 0, 0)) {
         return 0.0;
     }
+    double number = 0.0;
     switch (value.type) {
     case Value::Type::Int:
-        return static_cast<int32_t>(value.data);
+        number = static_cast<int32_t>(value.data);
+        break;
     case Value::Type::UInt:
-        return static_cast<uint32_t>(value.data);
+        number = static_cast<uint32_t>(value.data);
+        break;
     case Value::Type::Number:
-        return __builtin_bit_cast(double, value.data);
+        number = __builtin_bit_cast(double, value.data);
+        break;
     default:
-        return 0.0;
+        break;
     }
+    value.release(); /* the engine links what it counts by address, and this one is local */
+    return number;
 }
 
 bool Object::invoke(const char *name, Value *args, uint32_t count, Value *result) const {

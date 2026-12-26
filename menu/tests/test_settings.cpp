@@ -41,7 +41,7 @@ TEST(resetLayoutRestoresIt) {
 }
 
 TEST(colorsOfAPartCanBeChanged) {
-    test::start("accent=2\n");
+    test::start("accent=3\n");
     test::openMenu();
     CHECK(test::choose("Settings Menu"));
     CHECK(test::choose("Colours & Fonts"));
