@@ -157,5 +157,5 @@ TEST(aPartHasItsOwnColorOrTheOneOfTheTheme) {
     CHECK_EQUAL(colorOf(config.theme, ColoredPart::SelectionLeft), 0U);
     resetColorsAndFonts();
     CHECK_EQUAL(colorOf(config.theme, ColoredPart::SelectionLeft), accents[1].left);
-    CHECK_EQUAL(config.theme.barOpacity, 35);
+    CHECK_EQUAL(config.theme.barOpacity, 75);
 }

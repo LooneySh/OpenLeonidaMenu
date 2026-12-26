@@ -498,15 +498,17 @@ void MenuObjects::clearPanels() const {
     blur_.place({.x = 0.0F, .y = 0.0F, .width = stageWidth, .height = stageHeight});
 }
 
-/* A tinted sheet over the blurred scene, on a soft black shadow that falls slightly downwards. */
+/* A tinted sheet over the blurred scene, inside a thin neon border with a soft glow around it. */
 void MenuObjects::drawPanel(const Panel &panel, const PanelArt &art, const Theme &theme) const {
-    constexpr double alphas[] = {0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.15};
-    const float size = panel.scale * 31.5F;
-    const float drop = panel.scale * 3.5F;
+    constexpr double alphas[] = {0.02, 0.03, 0.04, 0.05, 0.07, 0.09, 0.12, 0.16};
+    const uint32_t neon = colorOf(theme, ColoredPart::SelectionLeft);
+    const float size = panel.scale * 28.0F;
+    const float border = panel.scale * 3.0F;
     for (int32_t i = 0; i < count(alphas); i++) {
         const float grow = size * (1.0F - (static_cast<float>(i) / static_cast<float>(count(alphas))));
-        shadowShape_.drawRound(panel.frame.grown(grow).moved(0.0F, drop), panel.radius + grow, 0, alphas[i]);
+        shadowShape_.drawRound(panel.frame.grown(grow), panel.radius + grow, neon, alphas[i]);
     }
+    shadowShape_.drawRound(panel.frame.grown(border), panel.radius + border, neon, 1.0);
     blurLayer_.mask().drawRound(panel.frame, panel.radius, white);
     art.layer.mask().clear();
     art.layer.mask().drawRound(panel.frame, panel.radius, white);
@@ -635,20 +637,32 @@ void MenuObjects::drawPageEdges(const Panel &panel, const Theme &theme) const {
 
 void MenuObjects::drawBars(const gfx::Shape &shape, const Panel &panel, const Theme &theme,
                            List<const ViewRow> rows) const {
-    constexpr double edgeAlpha = 0.6;
+    constexpr double titleAlpha = 0.35; /* of the bar opacity */
     const double alpha = opacity(theme.barOpacity);
     shape.clear();
-    useColors(theme, ColoredPart::TitleBarLeft, ColoredPart::TitleBarRight, alpha);
+    useColors(theme, ColoredPart::TitleBarLeft, ColoredPart::TitleBarRight, alpha * titleAlpha);
     drawBar(shape, panel.titleBar);
+    Box line = panel.titleBar;
+    line.y += line.height - (panel.scale * edgeThickness);
+    line.height = panel.scale * edgeThickness;
+    useColors(theme, ColoredPart::SelectionLeft, ColoredPart::SelectionRight, 1.0);
+    drawBar(shape, line);
     for (int32_t i = 0; i < rows.size(); i++) {
         if (!rows[i].selected) {
             continue;
         }
-        const Box row = panel.row(i);
+        Box row = panel.row(i);
+        const float inset = panel.scale * 5.0F;
+        row.x += inset;
+        row.width -= 2.0F * inset;
+        row.y += inset * 0.5F;
+        row.height -= inset;
         useColors(theme, ColoredPart::SelectionLeft, ColoredPart::SelectionRight, alpha);
-        drawBar(shape, row);
-        useColors(theme, ColoredPart::SelectionLeft, ColoredPart::SelectionRight, edgeAlpha);
-        drawEdges(shape, row, panel.scale * edgeThickness);
+        gradient_.place(row);
+        shape.drawRound(row, panel.scale * 10.0F, gradient_);
+        Box mark = row;
+        mark.width = panel.scale * 6.0F;
+        shape.drawRound(mark, mark.width * 0.5F, colorOf(theme, ColoredPart::SelectionLeft), 1.0);
     }
 }
 
